@@ -1,31 +1,44 @@
-// ==========================================
-// ModPE Script: time-widget-bybrcraft131313.js
-// Target: Minecraft PE 0.14.3 - Time Clock System
-// ==========================================
+// ========================================================
+// Mod Name: Zero-Damage Sword Blocking (360 Degrees)
+// Target: Minecraft PE 0.14.3 (ModPE Script)
+// Author: BrCraft131313
+// ========================================================
 
-function newLevel() {
-    clientMessage("§aTime Clock Widget Loaded! Tap with a Clock (ID: 347) to get current time.");
+var isBlocking = false;
+
+function isHoldingSword() {
+    var item = Player.getCarriedItem();
+    // 268: خشب | 272: حجر | 267: حديد | 283: ذهب | 276: دايموند
+    return (item == 268 || item == 272 || item == 267 || item == 283 || item == 276);
 }
 
-// دالة جلب وتنسيق الوقت الحالي تماماً كمنطق الساعة الرقمية
-function getCurrentTimeString() {
-    var now = new Date();
-    var hours = now.getHours();
-    var minutes = String(now.getMinutes());
-    if (minutes.length < 2) { minutes = '0' + minutes; } // بديل لـ padstart لضمان التوافق التام مع بيئة Rhino القديمة
-    
-    var ampm = hours >= 12 ? 'PM' : 'AM';
-    hours = hours % 12;
-    if (hours === 0) { hours = 12; }
-    
-    return hours + ":" + minutes + " " + ampm;
+function modTick() {
+    var player = getPlayerEnt();
+    if (!player) return;
+
+    isBlocking = Entity.isSneaking(player) && isHoldingSword();
 }
 
-function useItem(x, y, z, itemid, blockid, side, itemdamage, blockdamage) {
-    // عند استخدام الساعة (ID: 347) بالنقر بها في العالم
-    if (itemid == 347) {
-        var currentTime = getCurrentTimeString();
-        // يطبع الوقت الناتج في الشات داخل اللعبة
-        clientMessage("§e[Clock] Current Time: §f" + currentTime);
+function entityHurtHook(attacker, victim, halfHearts) {
+    if (!Player.isPlayer(victim) || !isBlocking || halfHearts <= 0) return;
+
+    var attackerType = attacker ? Entity.getEntityTypeId(attacker) : -1;
+    
+    // استبعاد العناصر المرمية أو كرات الخبرة
+    if (attackerType == 64 || attackerType == 69) return;
+
+    // صد الهجمات من أي اتجاه (360 درجة) بدون نقص أي قلب
+    if (attacker && attacker != -1) {
+        preventDefault();
+
+        // تقليل الـ Knockback للنصف عند الصد
+        Entity.setVelX(victim, Entity.getVelX(victim) * 0.5);
+        Entity.setVelZ(victim, Entity.getVelZ(victim) * 0.5);
+    }
+}
+
+function attackHook(attacker, victim) {
+    if (Player.isPlayer(attacker) && isBlocking) {
+        isBlocking = false;
     }
 }
