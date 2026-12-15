@@ -1,0 +1,3 @@
+function newLevel(){
+    clientMessage("Hi! Im BrCraft131313, ModsPE0.14.3 Project owner. I Created 54 Mod, I Created Launcher For ModsPE0.14.3, I Created A ModScriptsMaker. But There is a project called DixiOS, My Operating System (Which I never started making). I really missed this project because, honestly, Im jealous of iOS and Harmony Next. Therefore, I will retire temporarily and I hope someone will continue my career until my return. Bye, 24 July 2026 - 22 September 2026")
+} //Bye From BrCraft131313, 24 July 2026 - 22 September 2026
